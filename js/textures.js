@@ -216,8 +216,8 @@ export function makeMessageBoardTexture(title, body) {
   ctx.fillText("♥", 512, 434);
 
   // Small cheeky bottom-left credit line
-  ctx.fillStyle = "#7a604c";
-  ctx.font = "600 18px 'Segoe UI', 'Helvetica Neue', Arial, sans-serif";
+  ctx.fillStyle = "#000000";
+  ctx.font = "bold 18px 'Segoe UI', 'Helvetica Neue', Arial, sans-serif";
   ctx.textAlign = "left";
   ctx.fillText("@fidan (sekilleri fidannan goturmusm diye mecbur elemisem)", 52, 456);
 
