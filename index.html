@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#f6f1e9" />
+  <title>tenha kalidorrrrrrr</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.min.js",
+        "three/addons/": "./vendor/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- 3D WebGL Canvas -->
+  <canvas id="gameCanvas" aria-label="Nurcan 3D Xatirə Oyunu"></canvas>
+
+  <!-- Subtle white flash for entrance door transition -->
+  <div id="magicFlash" class="magic-flash" aria-hidden="true"></div>
+
+  <!-- Minimal center dot during exploration -->
+  <div id="crosshair" class="crosshair hidden" aria-hidden="true"></div>
+
+  <!-- Contextual interaction prompt -->
+  <div id="interactPrompt" class="interact-prompt hidden" role="status" aria-live="polite">
+    <kbd class="prompt-key">E</kbd>
+    <span id="interactPromptText"></span>
+  </div>
+  <div id="catCarryPrompt" class="interact-prompt cat-carry-prompt hidden" role="status" aria-live="polite">
+    <kbd class="prompt-key">F</kbd>
+    <span id="catCarryPromptText">Pişiyi qucağa al</span>
+  </div>
+
+  <!-- Quiet photo caption toast when approaching a frame -->
+  <div id="photoCaptionToast" class="photo-caption-toast hidden">
+    <div id="toastDate" class="toast-date"></div>
+    <div id="toastTitle" class="toast-title"></div>
+    <div id="toastCaption" class="toast-caption"></div>
+  </div>
+
+  <!-- Loading Screen (editorial, unslopped: clean paper, hairline progress, no decorative clutter) -->
+  <div id="loadingScreen" class="overlay loading-screen">
+    <div class="loading-card">
+      <h1 class="brand-title">AUUUUUUUUUUUUUU</h1>
+      <p class="loading-subtitle">dozan qurdunun seyaheti</p>
+      <div class="loading-bar-track">
+        <div id="loadingBar" class="loading-bar-fill"></div>
+      </div>
+      <p id="loadingStatus" class="loading-status">loyadinggg......</p>
+      <div id="fileProtocolHelp" class="file-help hidden">
+        <p><strong>Bu səhifə birbaşa fayl kimi açılıb.</strong></p>
+        <p>Brauzer təhlükəsizliyi 3D mühərrikinin <code>file://</code> üzərindən işləməsinə icazə vermir.</p>
+        <p>Oyunu işə salmaq üçün qovluqdakı <strong><code>start_windows.bat</code></strong> faylına iki dəfə klikləyin (və ya terminalda <code>py -m http.server 8080</code> yazıb <code>http://localhost:8080</code> açın).</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="deviceScreen" class="device hidden" role="dialog" aria-modal="true" aria-labelledby="deviceTitle">
+    <div class="device-frame">
+      <h2 id="deviceTitle" class="device-title">SEC</h2>
+      <div class="device-row">
+        <button id="btnPC" class="device-card device-pc" type="button" aria-label="Kompüter rejimi">
+          <span class="device-icon-wrap" aria-hidden="true">
+            <svg viewBox="0 0 24 24" shape-rendering="crispEdges">
+              <!-- Monitor frame -->
+              <rect x="2" y="2" width="20" height="14" fill="#1b2638"/>
+              <rect x="3" y="3" width="18" height="12" fill="#3a4f70"/>
+              <!-- Screen -->
+              <rect x="4" y="4" width="16" height="10" fill="#63d2d9"/>
+              <rect x="4" y="4" width="16" height="2" fill="#9bf0f5"/>
+              <rect x="5" y="7" width="4" height="1" fill="#ffffff"/>
+              <rect x="5" y="9" width="7" height="1" fill="#1b5e70"/>
+              <rect x="14" y="8" width="4" height="4" fill="#f7c85c"/>
+              <rect x="15" y="9" width="2" height="2" fill="#fff0b3"/>
+              <!-- Stand -->
+              <rect x="10" y="16" width="4" height="2" fill="#1b2638"/>
+              <rect x="8" y="18" width="8" height="1" fill="#3a4f70"/>
+              <!-- Keyboard -->
+              <rect x="3" y="20" width="18" height="3" fill="#1b2638"/>
+              <rect x="4" y="21" width="16" height="1" fill="#c9d6e8"/>
+              <rect x="5" y="21" width="1" height="1" fill="#3a4f70"/>
+              <rect x="7" y="21" width="1" height="1" fill="#3a4f70"/>
+              <rect x="9" y="21" width="6" height="1" fill="#3a4f70"/>
+              <rect x="16" y="21" width="1" height="1" fill="#3a4f70"/>
+              <rect x="18" y="21" width="1" height="1" fill="#3a4f70"/>
+            </svg>
+          </span>
+          <span class="device-label">PC</span>
+          <span class="device-desc">klavis</span>
+        </button>
+
+        <button id="btnPhone" class="device-card device-phone" type="button" aria-label="Telefon rejimi">
+          <span class="device-icon-wrap" aria-hidden="true">
+            <svg viewBox="0 0 24 24" shape-rendering="crispEdges">
+              <!-- Phone body -->
+              <rect x="6" y="1" width="12" height="22" fill="#2d192b"/>
+              <rect x="7" y="2" width="10" height="20" fill="#5e3256"/>
+              <!-- Speaker notch -->
+              <rect x="10" y="3" width="4" height="1" fill="#2d192b"/>
+              <!-- Screen -->
+              <rect x="8" y="5" width="8" height="13" fill="#ff9eb5"/>
+              <rect x="8" y="5" width="8" height="2" fill="#ffd1dc"/>
+              <!-- Pixel heart on screen -->
+              <rect x="10" y="9" width="1" height="1" fill="#a8284a"/>
+              <rect x="13" y="9" width="1" height="1" fill="#a8284a"/>
+              <rect x="9" y="10" width="6" height="1" fill="#e0466c"/>
+              <rect x="10" y="11" width="4" height="1" fill="#e0466c"/>
+              <rect x="11" y="12" width="2" height="1" fill="#a8284a"/>
+              <!-- Touch pad dots -->
+              <rect x="9" y="15" width="2" height="2" fill="#fff0f3"/>
+              <rect x="13" y="15" width="2" height="2" fill="#ffe08a"/>
+              <!-- Home bar -->
+              <rect x="10" y="19" width="4" height="1" fill="#f7d6e0"/>
+            </svg>
+          </span>
+          <span class="device-label">AYFON</span>
+          <span class="device-desc">sencundu askm</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Menu (editorial warm paper panel, single hairline border, one filled primary action) -->
+  <div id="mainMenu" class="overlay main-menu hidden">
+    <div class="menu-panel">
+      <div class="menu-top-bar">
+        <button id="btnMusicToggle" class="music-toggle-btn is-on" type="button" aria-pressed="true" aria-label="Arxa fon musiqisini aç və ya bağla">
+          <svg class="icon-music-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg class="icon-music-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <line x1="23" y1="9" x2="17" y2="15"/>
+            <line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+          <span id="musicToggleLabel">muzika: acix</span>
+        </button>
+      </div>
+      <header class="menu-header">
+        <h1 id="menuTitle" class="menu-title">Nurcan</h1>
+        <p id="menuSubtitle" class="menu-subtitle">Bir nağıl xatirə səyahəti</p>
+      </header>
+      <nav class="menu-buttons" aria-label="Əsas Menyu">
+        <button id="btnStart" class="menu-btn primary" type="button">pasla askm</button>
+        <button id="btnContinue" class="menu-btn" type="button">davamele blin</button>
+        <button id="btnSettings" class="menu-btn" type="button">nastroyka</button>
+        <button id="btnExit" class="menu-btn ghost" type="button">exit olmaq</button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Settings Panel -->
+  <div id="settingsModal" class="overlay modal-overlay hidden">
+    <div class="modal-card settings-card">
+      <header class="modal-head">
+        <h2 id="settingsTitle">nastroyka</h2>
+      </header>
+      <div class="setting-row">
+        <label for="sliderMusic">mahni sevyesi</label>
+        <input id="sliderMusic" type="range" min="0" max="1" step="0.05" value="0.55" />
+      </div>
+      <div class="setting-row">
+        <label for="sliderSound">ses sevyesi</label>
+        <input id="sliderSound" type="range" min="0" max="1" step="0.05" value="0.7" />
+      </div>
+      <div class="setting-row">
+        <label for="sliderSensitivity">kamera firlanma hesasasligi</label>
+        <input id="sliderSensitivity" type="range" min="0.4" max="2.0" step="0.1" value="1.0" />
+      </div>
+      <div class="modal-actions">
+        <button id="btnResetSave" class="menu-btn ghost small" type="button">yaddas farmati</button>
+        <button id="btnSettingsBack" class="menu-btn primary small" type="button">back</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Exit Overlay -->
+  <div id="exitOverlay" class="overlay modal-overlay hidden">
+    <div class="modal-card">
+      <p id="exitText" class="exit-text"></p>
+      <button id="btnExitBack" class="menu-btn primary small" type="button">menuye koc</button>
+    </div>
+  </div>
+
+  <!-- Minimal top-right menu trigger during active play -->
+  <button id="btnPauseIcon" class="pause-icon hidden" type="button" aria-label="Pause">⏸ pauza</button>
+
+  <!-- Pause Menu Modal (ESC on PC / Pause button on Phone) -->
+  <div id="pauseModal" class="overlay modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+    <div class="modal-card pause-card">
+      <header class="modal-head">
+        <h2 id="pauseTitle">wait</h2>
+      </header>
+      <nav class="menu-buttons pause-buttons" aria-label="Pause Menyusu">
+        <button id="btnPauseResume" class="menu-btn primary" type="button">yurumeye devam et</button>
+        <button id="btnPauseSettings" class="menu-btn" type="button">nastroyka</button>
+        <button id="btnPauseMainMenu" class="menu-btn ghost" type="button">gel mene addim addim</button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Photo Viewer Modal -->
+  <div id="photoModal" class="overlay modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="photo-modal-card">
+      <button id="btnClosePhoto" class="close-btn" type="button" aria-label="Bağla">×</button>
+      <div class="photo-modal-frame">
+        <img id="photoModalImg" src="" alt="" />
+      </div>
+      <div class="photo-modal-meta">
+        <span id="photoModalDate" class="toast-date"></span>
+        <h3 id="photoModalTitle"></h3>
+        <p id="photoModalCaption"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Letter / Envelope Modal -->
+  <div id="letterModal" class="overlay modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="envelope-stage">
+      <button id="btnCloseLetter" class="close-btn letter-close" type="button" aria-label="Bağla">×</button>
+      <div id="envelopeBox" class="envelope-box">
+        <div class="envelope-flap"></div>
+        <div class="envelope-seal" aria-hidden="true"></div>
+        <div class="envelope-paper">
+          <div class="letter-inner">
+            <p id="letterGreeting" class="letter-greeting"></p>
+            <div id="letterBody" class="letter-body"></div>
+            <p id="letterSignature" class="letter-signature"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Memory Book Modal -->
+  <div id="bookModal" class="overlay modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card book-card">
+      <button id="btnCloseBook" class="close-btn" type="button" aria-label="Bağla">×</button>
+      <h2 id="bookTitle">Xatirə Dəftərimiz</h2>
+      <div id="bookPageText" class="book-page-text"></div>
+      <div class="book-nav">
+        <button id="btnBookPrev" class="menu-btn ghost small" type="button">Əvvəlki</button>
+        <span id="bookPageIndicator" class="book-indicator">1 / 3</span>
+        <button id="btnBookNext" class="menu-btn primary small" type="button">Növbəti</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Proposal Overlay -->
+  <div id="proposalOverlay" class="proposal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="proposal-card">
+      <h2 id="proposalQuestion" class="proposal-question">benimle evlenirmisin?</h2>
+      <div class="proposal-choices">
+        <button id="btnYes1" class="proposal-btn yes-primary" type="button">heri blet</button>
+        <button id="btnYes2" class="proposal-btn yes-secondary" type="button">heeeeeeee</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Final Ending Overlay -->
+  <div id="endingOverlay" class="ending-overlay hidden">
+    <div class="ending-content">
+      <h2 id="endingText" class="ending-text">en gozel tesadufum Nurcannnnn, etaga yaxsi ki varsannnnn</h2>
+      <div class="ending-actions">
+        <button id="btnReplay" class="menu-btn primary small" type="button">restart</button>
+        <button id="btnFreeRoam" class="menu-btn small" type="button">serbest gez</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Controls (only visible on touch devices during play) -->
+  <div id="mobileControls" class="mobile-controls hidden" aria-hidden="true">
+    <div id="joystickZone" class="joystick-zone" aria-label="Hərəkət joysticki">
+      <div class="joystick-base">
+        <div id="joystickThumb" class="joystick-thumb"></div>
+      </div>
+    </div>
+    <button id="btnMobileCallCat" class="mobile-cat-btn" type="button" aria-label="Pişiyi çağır (Piş-piş)">
+      <span aria-hidden="true">🐾</span>
+      <span>miyauuu</span>
+    </button>
+    <button id="btnMobileCarryCat" class="mobile-cat-btn carry hidden" type="button" aria-label="Pişiyi qucağa al">
+      <span aria-hidden="true">🐱</span>
+      <span id="mobileCarryLabel">gotur qucgva</span>
+    </button>
+    <div class="mobile-action-buttons" aria-label="Oyun düymələri">
+      <button id="btnMobileInteract" class="mobile-btn interact" type="button" aria-label="Toxun (E)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 11V4.5a1.5 1.5 0 0 1 3 0V11"/>
+          <path d="M15 9.5a1.5 1.5 0 0 1 3 0V12"/>
+          <path d="M18 11a1.5 1.5 0 0 1 3 0v3.5a6.5 6.5 0 0 1-6.5 6.5H12a6 6 0 0 1-4.8-2.4l-2.5-3.3a1.5 1.5 0 0 1 2.2-2l2.1 1.7V4.5"/>
+          <path d="M13.5 2v-0.5M9.5 3.5L8.2 2.5M17.5 3.5l1.3-1"/>
+        </svg>
+        <span class="mobile-btn-label">bas</span>
+      </button>
+      <button id="btnMobileJump" class="mobile-btn jump" type="button" aria-label="Tullan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 18V6"/>
+          <path d="M6.5 11.5L12 6l5.5 5.5"/>
+          <path d="M6 20h12"/>
+        </svg>
+        <span class="mobile-btn-label">tullan dus</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Error Fallback Overlay -->
+  <div id="errorOverlay" class="overlay modal-overlay hidden">
+    <div class="modal-card">
+      <h2>Xəta baş verdi</h2>
+      <p id="errorMessage" class="exit-text"></p>
+      <button onclick="location.reload()" class="menu-btn primary small" type="button">Yenidən yüklə</button>
+    </div>
+  </div>
+
+  <!-- Plain non-module bootstrap: detects file:// immediately & catches fatal module errors -->
+  <script>
+    (function () {
+      if (window.location.protocol === "file:") {
+        var help = document.getElementById("fileProtocolHelp");
+        var status = document.getElementById("loadingStatus");
+        var bar = document.getElementById("loadingBar");
+        if (help) help.classList.remove("hidden");
+        if (status) status.textContent = "Lokal server tələb olunur";
+        if (bar) bar.style.width = "100%";
+      }
+      window.addEventListener("error", function (e) {
+        var ov = document.getElementById("errorOverlay");
+        var msg = document.getElementById("errorMessage");
+        if (ov && msg && ov.classList.contains("hidden")) {
+          msg.textContent = (e.message || "Bilinməyən xəta") + (e.filename ? " (" + e.filename.split("/").pop() + ")" : "");
+          ov.classList.remove("hidden");
+        }
+      });
+      window.addEventListener("unhandledrejection", function (e) {
+        var ov = document.getElementById("errorOverlay");
+        var msg = document.getElementById("errorMessage");
+        if (ov && msg && ov.classList.contains("hidden")) {
+          msg.textContent = String((e.reason && e.reason.message) || e.reason || "Yükləmə xətası");
+          ov.classList.remove("hidden");
+        }
+      });
+      // Timeout safety net in case module silently hangs
+      setTimeout(function () {
+        var loading = document.getElementById("loadingScreen");
+        var status = document.getElementById("loadingStatus");
+        var help = document.getElementById("fileProtocolHelp");
+        if (loading && !loading.classList.contains("hidden") && status && status.textContent === "Yüklənir...") {
+          status.textContent = "Yükləmə dayandı — brauzer konsolunu (F12) yoxlayın";
+          if (help) help.classList.remove("hidden");
+        }
+      }, 6500);
+    })();
+  </script>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

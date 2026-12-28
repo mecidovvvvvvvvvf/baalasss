@@ -1,0 +1,10 @@
+{
+  "name": "nurcan-3d-memory-game",
+  "version": "1.0.0",
+  "description": "Nurcan — Bir Nağıl Xatirə Səyahəti (Three.js / WebGL 3D Browser Game)",
+  "scripts": {
+    "start": "npx --yes serve -l 8080 .",
+    "start:python": "python3 -m http.server 8080"
+  },
+  "license": "MIT"
+}
